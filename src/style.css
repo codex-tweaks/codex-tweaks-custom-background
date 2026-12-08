@@ -144,6 +144,47 @@
   background-color: var(--ct-cbgp-page-surface) !important;
 }
 
+/* Windows 个人资料的搜索栏和滚动区共用这层底板。 */
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] [data-app-shell-main-surface="default"]
+  .bg-surface:has(> [data-profile-scroll]) {
+  background-color: transparent !important;
+}
+
+/* Windows 的目录页共用滚动容器和吸顶页头。限制在工作区或资料空间，
+   并在弹出层边界停止匹配，避免修改对话框和菜单中的表面。 */
+@scope (:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]) to (dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [popover]) {
+  /* 项目、智能体和独立站点页直接挂载布局；GPTs 浏览页多一层技能网格。 */
+  [data-app-shell-main-surface="default"] .bg-surface.h-full.min-h-0.flex-col:has(
+    > .contents > [data-app-shell-inline-page-header],
+    > [class~="@container/skills-grid"] > .contents > [data-app-shell-inline-page-header]
+  ) {
+    background-color: transparent !important;
+  }
+
+  :is([data-app-shell-main-surface="default"], [data-space-browse]) [data-app-shell-inline-page-header] {
+    /* 目录滚动区、正文宽度容器和站点列表分别可能绘制底色。站点空态
+       和网格使用同一层级，不依赖某一行或可选的 tabpanel 属性。 */
+    &:is(.bg-surface, .bg-surface-card),
+    & > .min-h-full.flex-col > .mx-auto.flex-1.flex-col.bg-surface,
+    & > .min-h-full.flex-col > .mx-auto.flex-1.flex-col > .mx-auto.min-h-full.flex-1.flex-col.bg-surface {
+      background-color: transparent !important;
+    }
+
+    & > .min-h-full.flex-col > [data-sticky]::before {
+      background-color: transparent !important;
+    }
+
+    & > .min-h-full.flex-col > [data-sticky][data-scrolled]::before {
+      background-color: color-mix(in srgb, var(--color-surface) 85%, transparent) !important;
+    }
+
+    /* 插件目录的扩展安装提示使用通用 aside，限定到对应搜索页和浏览器图标。 */
+    &:has(#plugins-store-page-search) aside.rounded-3xl.bg-surface:has(img.size-6[aria-hidden="true"]) {
+      background-color: var(--ct-cbgp-control-frost-surface, color-mix(in srgb, var(--color-surface) 65%, transparent)) !important;
+    }
+  }
+}
+
 /* 分栏和侧边聊天有独立面板底板，新标签页另外使用 canvas 表面。 */
 :root[data-codex-tweaks-cbgp-theme] [class*="--app-shell-panel-background"],
 :root[data-codex-tweaks-cbgp-theme] [data-app-shell-tab-panel-controller],
@@ -267,6 +308,26 @@
 :root[data-codex-tweaks-cbgp-theme]
   [data-app-shell-main-surface="default"]
   [aria-hidden="true"][class~="pointer-events-none"][class~="from-surface"] {
+  background-image: none !important;
+}
+
+/* Windows 26.1201 顶部渐隐层没有 main-content-top-fade 标记，直接
+   使用 shell 渐变变量。只定位不可交互的装饰节点，保留标题栏内容。 */
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]
+  [data-app-shell-main-surface="default"]
+  [aria-hidden="true"][class~="pointer-events-none"][class*="bg-[image:var(--app-shell-content-fade,"] {
+  background-image: none !important;
+}
+
+/* Windows 新版把输入区底部保护层移到 footer 外层的伪元素；
+   通过 footer/composer 语义结构定位，避免依赖构建生成的类名。 */
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]
+  [data-app-shell-main-surface="default"]
+  [class~="pointer-events-none"]:has(> [data-thread-scroll-footer="true"] [data-thread-composer-backdrop] [data-composer-body])::before,
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]
+  [data-app-shell-main-surface="default"]
+  [class~="pointer-events-none"]:has(> [data-thread-scroll-footer="true"] [data-thread-composer-backdrop] [data-composer-body])::after {
+  background-color: transparent !important;
   background-image: none !important;
 }
 
@@ -935,6 +996,13 @@
 }
 
 /* ------------------ 设置页内容 ------------------ */
+
+/* Windows 的全页设置可嵌入不同工作区层级。用路由标记定位正文底板，
+   保留以弹窗形式打开的设置面板底色。 */
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] [data-settings-panel]
+  [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]:not(.settings-dialog-content) {
+  background-color: transparent !important;
+}
 
 /* 设置容器通过原生直接子层识别，首帧生效且不依赖 DOM observer。
    不用 :has(> .scrollbar-stable) 作后代控件的祖先条件：聊天切页时该
