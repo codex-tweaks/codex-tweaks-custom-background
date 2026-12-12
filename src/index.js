@@ -63,7 +63,7 @@ const PAGE_ANCHOR_SELECTOR = [
   '[data-app-shell-main-surface="default"]',
   "button[data-settings-panel-slug]",
   "aside.app-shell-left-panel",
-  'main[class*="MainContentSurface"]',
+  "main[data-app-shell-main-surface]",
 ].join(", ");
 const MASK_DEFAULTS = Object.freeze({
   light: Object.freeze({ color: "#f6f6f6", opacity: 0.72 }),
@@ -906,7 +906,7 @@ export function activate({ api, node, ui }) {
   function isChatPage() {
     return Boolean(
       document.querySelector(
-        'aside.app-shell-left-panel, main[class*="MainContentSurface"]',
+        "aside.app-shell-left-panel, main[data-app-shell-main-surface]",
       ),
     );
   }

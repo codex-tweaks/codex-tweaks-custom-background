@@ -115,13 +115,15 @@
   background-color: transparent !important;
 }
 
-/* 新版桌面壳在窗口框架与工作区分别绘制 page surface；这些叠加底色
-   会遮住壁纸。只清除壳层，保留菜单、卡片和输入框的原生表面令牌。 */
+/* 新版桌面壳在窗口框架、主区背板和 macOS 窗口底板上分别绘制表面；
+   只清除壳层，保留菜单、卡片和输入框的原生表面令牌。 */
 :root[data-codex-tweaks-cbgp-theme] [data-app-shell-page-surface="true"],
+:root[data-codex-tweaks-cbgp-theme] [data-app-shell-frame],
 :root[data-codex-tweaks-cbgp-theme] [data-app-shell-surface-backing="true"],
-:root[data-codex-tweaks-cbgp-theme] [data-app-shell-frame][data-app-shell-workspace-tab-chrome],
+:root[data-codex-tweaks-cbgp-theme] .macos-window-backdrop,
 :root[data-codex-tweaks-cbgp-theme] .app-shell-left-panel:not([data-app-shell-left-panel-appearance="content-surface"]) {
   background-color: transparent !important;
+  background-image: none !important;
 }
 
 /* 新版壳层另外叠加深色渐变；仅改 background-color 仍会压暗壁纸。 */
@@ -144,15 +146,15 @@
   background-color: var(--ct-cbgp-page-surface) !important;
 }
 
-/* Windows 个人资料的搜索栏和滚动区共用这层底板。 */
-:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] [data-app-shell-main-surface="default"]
+/* 个人资料页的搜索栏和滚动区共用这层底板。 */
+:root[data-codex-tweaks-cbgp-theme] [data-app-shell-main-surface="default"]
   .bg-surface:has(> [data-profile-scroll]) {
   background-color: transparent !important;
 }
 
-/* Windows 的目录页共用滚动容器和吸顶页头。限制在工作区或资料空间，
+/* 目录页共用滚动容器和吸顶页头。限制在工作区或资料空间，
    并在弹出层边界停止匹配，避免修改对话框和菜单中的表面。 */
-@scope (:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]) to (dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [popover]) {
+@scope (:root[data-codex-tweaks-cbgp-theme]) to (dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [popover]) {
   /* 项目、智能体和独立站点页直接挂载布局；GPTs 浏览页多一层技能网格。 */
   [data-app-shell-main-surface="default"] .bg-surface.h-full.min-h-0.flex-col:has(
     > .contents > [data-app-shell-inline-page-header],
@@ -311,20 +313,23 @@
   background-image: none !important;
 }
 
-/* Windows 26.1201 顶部渐隐层没有 main-content-top-fade 标记，直接
-   使用 shell 渐变变量。只定位不可交互的装饰节点，保留标题栏内容。 */
-:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]
+/* 新版桌面端顶部渐隐层直接使用 shell 渐变变量或 data-app-shell-fade 标记。
+   只定位不可交互的装饰节点，保留标题栏内容。 */
+:root[data-codex-tweaks-cbgp-theme]
   [data-app-shell-main-surface="default"]
-  [aria-hidden="true"][class~="pointer-events-none"][class*="bg-[image:var(--app-shell-content-fade,"] {
+  [aria-hidden="true"][data-app-shell-fade="true"],
+:root[data-codex-tweaks-cbgp-theme]
+  [data-app-shell-main-surface="default"]
+  [aria-hidden="true"][class~="pointer-events-none"][class*="bg-[image:var(--app-shell-content-fade"] {
   background-image: none !important;
 }
 
-/* Windows 新版把输入区底部保护层移到 footer 外层的伪元素；
+/* 新版桌面端把输入区底部保护层移到 footer 外层的伪元素；
    通过 footer/composer 语义结构定位，避免依赖构建生成的类名。 */
-:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]
+:root[data-codex-tweaks-cbgp-theme]
   [data-app-shell-main-surface="default"]
   [class~="pointer-events-none"]:has(> [data-thread-scroll-footer="true"] [data-thread-composer-backdrop] [data-composer-body])::before,
-:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme]
+:root[data-codex-tweaks-cbgp-theme]
   [data-app-shell-main-surface="default"]
   [class~="pointer-events-none"]:has(> [data-thread-scroll-footer="true"] [data-thread-composer-backdrop] [data-composer-body])::after {
   background-color: transparent !important;
@@ -388,16 +393,34 @@
 }
 
 /* 在实际材质层直接声明，避免宿主的局部主题或样式覆盖变量后的绘制结果。
-   首页只处理圆角 Body；其外层仍是透明布局壳。 */
+   首页（data-composer-placement="home"）只处理内层圆角 Body；其外层
+   ComposerLayoutRoot 是无圆角布局壳，需保持透明，避免四周露出白色直角。 */
 :root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
-  [data-composer-surface-variant]:not([data-composer-surface-variant="inline"], [data-composer-surface-variant="document"], [data-composer-utility-bar-variant="home"]),
+  [data-composer-surface-variant]:not([data-composer-surface-variant="inline"], [data-composer-surface-variant="document"]),
 :root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
-  [data-composer-utility-bar-variant="home"][data-composer-surface-variant]:not([data-composer-surface-variant="inline"], [data-composer-surface-variant="document"])
+  [data-composer-placement="home"]
+  [data-composer-surface-variant]:not([data-composer-surface-variant="inline"], [data-composer-surface-variant="document"])
   [data-composer-body] {
   background-color: var(--ct-cbgp-composer-frost-surface) !important;
   background-image: none !important;
   backdrop-filter: blur(var(--ct-cbgp-frost-blur, 17px)) saturate(1.14) !important;
   -webkit-backdrop-filter: blur(var(--ct-cbgp-frost-blur, 17px)) saturate(1.14) !important;
+}
+
+:root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
+  [data-composer-placement="home"]
+  [data-composer-surface-variant]:not([data-composer-surface-variant="inline"], [data-composer-surface-variant="document"]) {
+  background-color: transparent !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+:root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
+  [data-composer-utility-rail] {
+  background-color: var(--ct-cbgp-control-frost-surface) !important;
+  backdrop-filter: blur(var(--ct-cbgp-frost-blur, 17px)) saturate(1.14);
+  -webkit-backdrop-filter: blur(var(--ct-cbgp-frost-blur, 17px)) saturate(1.14);
 }
 
 :root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
@@ -997,26 +1020,17 @@
 
 /* ------------------ 设置页内容 ------------------ */
 
-/* Windows 的全页设置可嵌入不同工作区层级。用路由标记定位正文底板，
+/* 全页设置可嵌入不同工作区层级。用路由标记定位正文底板，
    保留以弹窗形式打开的设置面板底色。 */
-:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] [data-settings-panel]
+:root[data-codex-tweaks-cbgp-theme] [data-settings-panel]
   [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]:not(.settings-dialog-content) {
-  background-color: transparent !important;
-}
-
-/* 设置容器通过原生直接子层识别，首帧生效且不依赖 DOM observer。
-   不用 :has(> .scrollbar-stable) 作后代控件的祖先条件：聊天切页时该
-   关系选择器也会扩大样式失效范围，造成额外的整页样式重算。 */
-:root[data-codex-tweaks-cbgp-theme]
-  [data-app-shell-focus-area="main"] > .relative.isolate
-  > [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"] {
   background-color: transparent !important;
 }
 
 /* 设置页固定搜索栏去掉实体底板与白色渐变，搜索控件保留磨砂。 */
 :root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
-  [data-app-shell-focus-area="main"] > .relative.isolate
-  > [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]
+  [data-settings-panel]
+  [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]:not(.settings-dialog-content)
   :is([class~="bg-surface"], [class~="bg-page-search"], th):where(:not([role="dialog"], [role="dialog"] *, dialog, dialog *)) {
   background-color: var(--ct-cbgp-control-frost-surface) !important;
   backdrop-filter: blur(var(--ct-cbgp-frost-blur, 17px)) saturate(1.14);
@@ -1024,8 +1038,8 @@
 }
 
 :root[data-codex-tweaks-cbgp-theme]
-  [data-app-shell-focus-area="main"] > .relative.isolate
-  > [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]
+  [data-settings-panel]
+  [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]:not(.settings-dialog-content)
   [class~="sticky"][class~="bg-surface"] {
   background-color: transparent !important;
   backdrop-filter: none !important;
@@ -1033,8 +1047,8 @@
 }
 
 :root[data-codex-tweaks-cbgp-theme]
-  [data-app-shell-focus-area="main"] > .relative.isolate
-  > [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]
+  [data-settings-panel]
+  [class~="electron:bg-surface"][class~="electron:overflow-hidden"][class~="windows:rounded-tl-lg"]:not(.settings-dialog-content)
   [class~="after:from-surface"]::after {
   background-image: none !important;
 }
