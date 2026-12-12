@@ -1027,6 +1027,13 @@
   background-color: transparent !important;
 }
 
+:root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
+  [data-settings-panel]
+  [style*="var(--settings-surface-background,"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
 /* 设置页固定搜索栏去掉实体底板与白色渐变，搜索控件保留磨砂。 */
 :root[data-codex-tweaks-cbgp-theme][data-codex-tweaks-cbgp-frost]
   [data-settings-panel]
