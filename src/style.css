@@ -146,6 +146,24 @@
   background-color: var(--ct-cbgp-page-surface) !important;
 }
 
+/* Windows 26.1218 把整块工作区的底色移到背板的 ::before，::after 负责描边。
+   无背板的标签布局在主区内另绘一层同样的底色。 */
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] [data-app-shell-surface-backing="true"]::before,
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] [data-app-shell-main-surface="default"]
+  > [class~="electron:before:bg-surface"]::before {
+  background-color: transparent !important;
+}
+
+/* 右侧摘要的底板和底部渐隐独立于工作区。保留操作按钮和内容卡片。 */
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] aside[data-app-shell-focus-area="right-panel"]
+  [class~="@container/app-shell-detail-panel"][role="presentation"] {
+  background-color: transparent !important;
+
+  & .pointer-events-none.absolute.bottom-0.bg-gradient-to-t.from-surface {
+    background-image: none !important;
+  }
+}
+
 /* 个人资料页的搜索栏和滚动区共用这层底板。 */
 :root[data-codex-tweaks-cbgp-theme] [data-app-shell-main-surface="default"]
   .bg-surface:has(> [data-profile-scroll]) {
@@ -155,28 +173,29 @@
 /* 目录页共用滚动容器和吸顶页头。限制在工作区或资料空间，
    并在弹出层边界停止匹配，避免修改对话框和菜单中的表面。 */
 @scope (:root[data-codex-tweaks-cbgp-theme]) to (dialog, [role="dialog"], [role="alertdialog"], [role="menu"], [popover]) {
-  /* 项目、智能体和独立站点页直接挂载布局；GPTs 浏览页多一层技能网格。 */
+  /* 目录布局的外壳已由 .contents 改为 CSS 模块，旧版 GPTs 浏览页还多一层技能网格。 */
   [data-app-shell-main-surface="default"] .bg-surface.h-full.min-h-0.flex-col:has(
-    > .contents > [data-app-shell-inline-page-header],
-    > [class~="@container/skills-grid"] > .contents > [data-app-shell-inline-page-header]
+    > div > [data-app-shell-inline-page-header],
+    > [class~="@container/skills-grid"] > div > [data-app-shell-inline-page-header]
   ) {
     background-color: transparent !important;
   }
 
   :is([data-app-shell-main-surface="default"], [data-space-browse]) [data-app-shell-inline-page-header] {
-    /* 目录滚动区、正文宽度容器和站点列表分别可能绘制底色。站点空态
-       和网格使用同一层级，不依赖某一行或可选的 tabpanel 属性。 */
+    /* 新版目录正文改用 CSS 模块。按页头和正文的固定层级定位，
+       兼容空列表、站点网格和旧版布局。 */
     &:is(.bg-surface, .bg-surface-card),
-    & > .min-h-full.flex-col > .mx-auto.flex-1.flex-col.bg-surface,
-    & > .min-h-full.flex-col > .mx-auto.flex-1.flex-col > .mx-auto.min-h-full.flex-1.flex-col.bg-surface {
+    & > div > .mx-auto.flex-1.flex-col.bg-surface,
+    & > div > .mx-auto.flex-1.flex-col > .mx-auto.min-h-full.flex-1.flex-col.bg-surface {
       background-color: transparent !important;
     }
 
-    & > .min-h-full.flex-col > [data-sticky]::before {
+    & > div > [data-sticky]::before {
       background-color: transparent !important;
     }
 
-    & > .min-h-full.flex-col > [data-sticky][data-scrolled]::before {
+    /* 26.1218 滚动后用分隔线代替 data-scrolled 标记。 */
+    & > div > [data-sticky]:is([data-scrolled], .border-subtle)::before {
       background-color: color-mix(in srgb, var(--color-surface) 85%, transparent) !important;
     }
 
