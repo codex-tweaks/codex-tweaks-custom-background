@@ -565,6 +565,18 @@
   background-image: none !important;
 }
 
+/* Windows 停靠摘要与右栏共用底板。分组标题及其上方 8px 的 ::before
+   都读取面板背景变量，关闭控件磨砂时也要透明。浮动摘要保留卡片材质。 */
+:root[data-codex-os="win32"][data-codex-tweaks-cbgp-theme] aside[data-app-shell-focus-area="right-panel"]
+  :is([data-summary-panel-variant="summary"], [data-summary-panel-variant="flush"]):not(
+    dialog *, [role="dialog"] *, [popover] *, [data-pip-obstacle="thread-summary-panel-popover"] *
+  ) {
+  --app-shell-panel-background: transparent;
+  background-color: transparent !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
 /* 收起侧边栏后，Codex 会在外壳上动画 opacity 与 transform。opacity 小于
    1 时外壳会成为 Backdrop Root，因此磨砂必须与动画放在同一个外壳上；
    放在内层 aside 会在动画结束前无法采样主内容，并在终点突然跳变。 */
